@@ -5,28 +5,20 @@ namespace Prezent\CrudBundle\Tests\Fixture\Functional\AppBundle\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * @ORM\Entity
- * @ORM\Table(name="product")
- */
+#[ORM\Entity]
+#[ORM\Table(name: 'product')]
 class Product
 {
-    /**
-     * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column(name="id", type="integer")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private $id;
 
-    /**
-     * @ORM\Column(name="name", type="string")
-     */
+    #[ORM\Column(name: 'name', type: 'string')]
     private $name;
 
-    /**
-     * @ORM\Column(name="valid", type="boolean")
-     * @Assert\IsTrue;
-     */
+    #[ORM\Column(name: 'valid', type: 'boolean')]
+    #[Assert\IsTrue]
     private $valid = true;
 
     /**

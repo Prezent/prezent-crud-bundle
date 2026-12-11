@@ -2,6 +2,7 @@
 
 namespace Prezent\CrudBundle\Tests\Functional;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Prezent\CrudBundle\Tests\Fixture\Functional\AppBundle\Controller\ProductController;
 use Prezent\CrudBundle\Tests\Fixture\Functional\AppFixtures;
 
@@ -22,6 +23,7 @@ class CrudControllerTest extends WebTestCase
     /**
      * @dataProvider pageProvider
      */
+    #[DataProvider('pageProvider')]
     public function testCrudPages($path)
     {
         self::loadFixtures($this->client, new AppFixtures(3));
@@ -30,7 +32,7 @@ class CrudControllerTest extends WebTestCase
         $this->assertTrue($this->client->getResponse()->isSuccessful());
     }
 
-    public function pageProvider()
+    public static function pageProvider()
     {
         return [
             ['/product/'],
@@ -44,7 +46,6 @@ class CrudControllerTest extends WebTestCase
         self::loadFixtures($this->client, new AppFixtures(3));
 
         $crawler = $this->client->request('GET', '/product/');
-
         $this->assertTrue($this->client->getResponse()->isSuccessful());
         $this->assertCount(1, $crawler->filter('table.crud-grid'));
         $this->assertCount(3, $crawler->filter('table.crud-grid thead th'));

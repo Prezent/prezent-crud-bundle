@@ -1,4 +1,4 @@
 app:
     resource: '@AppBundle/Controller/ProductController.php'
-    type: annotation
+    type: attribute
     prefix: /product

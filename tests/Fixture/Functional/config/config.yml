@@ -13,9 +13,7 @@ framework:
         fallback: en
     validation:
         enabled: true
-        enable_annotations: true
-    annotations:
-        enabled: true
+        enable_attributes: true
 
 doctrine:
     dbal:

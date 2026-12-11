@@ -19,7 +19,7 @@ class ProductController extends CrudController
     /**
      * {@inheritDoc}
      */
-    protected function configure(Request $request, Configuration $config)
+    protected function configure(Request $request, Configuration $config): void
     {
         $config
             ->setEntityClass(Product::class)
