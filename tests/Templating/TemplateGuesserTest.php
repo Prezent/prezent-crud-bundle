@@ -21,10 +21,10 @@ class TemplateGuesserTest extends TestCase
 
         $kernel
             ->method('getBundles')
-            ->will($this->returnValue([
+            ->willReturn([
                 'TestBundle' => new InheritingBundle(),
                 'PrezentCrudBundle' => new PrezentCrudBundle(),
-            ]))
+            ])
         ;
 
         $guesser = new TemplateGuesser($kernel);
