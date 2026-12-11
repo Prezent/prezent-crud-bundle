@@ -80,12 +80,14 @@ Pass extra parameters to the generated routes. By default no extra parameters ar
 
 ### `setDefaultSortField(string $field)`
 
-The field on which your grid will be sorted. Defaults to `"id"`.
+The field on which your grid will be sorted. Defaults to `"id"`. This field is always accepted as `sort_by`
+value, also when it is not a sortable column in the grid. See [Sorting the grid](controller.md#sorting-the-grid).
 
 
 ### `setDefaultSortOrder(string $order)`
 
-The order in which your grid will be sorted, can be `"ASC"` or `"DESC"`. Defaults to `"ASC"`.
+The order in which your grid will be sorted, can be `"ASC"` or `"DESC"` (case-insensitive). Defaults to `"ASC"`,
+which is also used when the value is anything else.
 
 
 ### `setTranslationDomain(string $domain)`
