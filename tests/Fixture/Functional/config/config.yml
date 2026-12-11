@@ -44,6 +44,10 @@ services:
     Prezent\CrudBundle\Tests\Fixture\Functional\AppBundle\Controller\ProductController:
         tags:
             - { name: controller.service_arguments }
+    Prezent\CrudBundle\Tests\Fixture\Functional\AppBundle\Grid\RecordingColumnTypeExtension:
+        autoconfigure: false
+        tags:
+            - { name: prezent_grid.element_type_extension, extended_type: Prezent\Grid\Extension\Core\Type\ColumnType }
     Prezent\CrudBundle\Tests\Fixture\Functional\AppBundle\Grid\ProductGrid:
         public: true
         tags:

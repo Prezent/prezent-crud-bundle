@@ -103,3 +103,31 @@ protected function configureListCriteria(Request $request, QueryBuilder $qb)
     $qb->andWhere($qb->getRootAlias() . '.deleted IS NULL');
 }
 ```
+
+Never pass request parameters into the query unchecked: anything put into `orderBy()`, `where()` and similar
+methods as a string is parsed as DQL. Use query parameters (`setParameter()`) for values, and only allow
+known field names and `ASC`/`DESC` for sorting.
+
+
+Sorting the grid
+----------------
+
+The index page sorts on the `sort_by` and `sort_order` parameters that the sort links of the grid use. They are
+read from the route attributes or, when the route has none, from the query string. `sort_by` is only accepted when it is the sort field of a sortable column in the grid (its `sort_field`
+option, or the column name) or the configured default sort field. `sort_order` is only accepted when it is
+`ASC` or `DESC` (case-insensitive). Any other value falls back to the configured default sort.
+
+To allow additional sort fields, override `getSortFields`. Every value it returns can be requested by users
+and is put into the `ORDER BY` clause as-is, so only return fixed field names:
+
+```php
+protected function getSortFields(Grid $grid): array
+{
+    return array_merge(parent::getSortFields($grid), ['o.createdAt']);
+}
+```
+
+You also need this override when a column type sets `sort_field` as a default in its own `configureOptions()`:
+only a `sort_field` passed to `addColumn()` is picked up automatically.
+
+If you override `indexAction` and read the sort parameters yourself, apply the same validation.
