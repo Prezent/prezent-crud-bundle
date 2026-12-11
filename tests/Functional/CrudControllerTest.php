@@ -48,7 +48,7 @@ class CrudControllerTest extends WebTestCase
         $crawler = $this->client->request('GET', '/product/');
         $this->assertTrue($this->client->getResponse()->isSuccessful());
         $this->assertCount(1, $crawler->filter('table.crud-grid'));
-        $this->assertCount(3, $crawler->filter('table.crud-grid thead th'));
+        $this->assertCount(4, $crawler->filter('table.crud-grid thead th'));
         $this->assertCount(3, $crawler->filter('table.crud-grid tbody tr'));
         $this->assertCount(1, $crawler->filter('ul.pagination .current'));
     }

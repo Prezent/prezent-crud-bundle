@@ -56,12 +56,21 @@ abstract class CrudController extends AbstractController
             throw new \RuntimeException('You must set the gridType on the CRUD configuration');
         }
 
-        $sortField = $request->get('sort_by', $configuration->getDefaultSortField());
-        $sortOrder = $request->get('sort_order', $configuration->getDefaultSortOrder());
+        $grid = $gridFactory->createGrid(
+            $configuration->getGridType(),
+            $configuration->getGridOptions()
+        );
 
-        // Ensure that the correct field is active
-        $request->query->set('sort_by', $sortField);
-        $request->query->set('sort_order', $sortOrder);
+        [$sortField, $sortOrder] = $this->resolveSort($request, $configuration, $grid);
+
+        // Ensure that the correct field is active, and that nothing downstream sees the raw input
+        foreach (['sort_by' => $sortField, 'sort_order' => $sortOrder] as $parameter => $value) {
+            $request->query->set($parameter, $value);
+
+            if ($request->attributes->has($parameter)) {
+                $request->attributes->set($parameter, $value);
+            }
+        }
 
         /** @var QueryBuilder $queryBuilder */
         $queryBuilder = $this->getRepository()->createQueryBuilder('o');
@@ -77,11 +86,6 @@ abstract class CrudController extends AbstractController
         $pager = new Pagerfanta(new QueryAdapter($queryBuilder));
         $pager->setMaxPerPage((int) $request->get('resultsPerPage', $configuration->getResultsPerPage()));
         $pager->setCurrentPage((int) $request->get('page', 1));
-
-        $grid = $gridFactory->createGrid(
-            $configuration->getGridType(),
-            $configuration->getGridOptions()
-        );
 
         return $this->render($this->getTemplate($request, 'index'), array_merge([
             'base_template' => $this->getTemplate($request, 'base'),
@@ -339,6 +343,98 @@ abstract class CrudController extends AbstractController
         }
 
         return $object;
+    }
+
+    /**
+     * Determine the sort field and order for the list query
+     *
+     * The sort_by and sort_order query parameters are user input that ends up in the
+     * ORDER BY clause, so they are only accepted when they match the grid: sort_by must
+     * be the sort field of a sortable grid column (or the configured default sort field)
+     * and sort_order must be ASC or DESC. Anything else falls back to the default.
+     *
+     * @return array{0: string, 1: 'ASC'|'DESC'}
+     */
+    protected function resolveSort(Request $request, Configuration $configuration, Grid $grid): array
+    {
+        $defaultField = $configuration->getDefaultSortField();
+        $defaultOrder = $this->normalizeSortOrder($configuration->getDefaultSortOrder()) ?? 'ASC';
+
+        $sortField = $this->takeSortParameter($request, 'sort_by');
+        $sortOrder = $this->takeSortParameter($request, 'sort_order');
+
+        if (!is_string($sortField)
+            || ($sortField !== $defaultField && !in_array($sortField, $this->getSortFields($grid), true))
+        ) {
+            $sortField = $defaultField;
+        }
+
+        $sortOrder = is_string($sortOrder) ? $this->normalizeSortOrder($sortOrder) : null;
+
+        return [$sortField, $sortOrder ?? $defaultOrder];
+    }
+
+    /**
+     * Get the sort fields of the sortable columns in a grid
+     *
+     * These are the values that the grid's sort links use for the sort_by parameter.
+     * Override this to allow additional sort fields. Every value returned here can be
+     * requested by users and is put into the ORDER BY clause as-is.
+     *
+     * @return string[]
+     */
+    protected function getSortFields(Grid $grid): array
+    {
+        $view = $grid->createView();
+        $fields = [];
+
+        foreach ($grid->getColumns() as $name => $column) {
+            // The sortable type extension only adds sort route parameters to sortable columns.
+            // Checking the view respects column types that make themselves sortable by default.
+            $columnView = isset($view->columns[$name]) ? $view->columns[$name] : null;
+
+            if (!isset($columnView->vars['sort_route_parameters'])) {
+                continue;
+            }
+
+            $options = $column->getOptions();
+            $fields[] = ($options['sort_field'] ?? null) ?: (string) $name;
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Read a raw sort parameter and remove it from the request
+     *
+     * Route attributes take precedence over the query string, as with Request::get(). The value is
+     * cleared so that building the grid view in getSortFields() never sees unvalidated input; the
+     * index action puts the validated value back.
+     */
+    private function takeSortParameter(Request $request, string $parameter): mixed
+    {
+        if ($request->attributes->has($parameter)) {
+            $value = $request->attributes->get($parameter);
+            $request->attributes->set($parameter, null); // Keep the key, so the validated value is put back here
+            $request->query->remove($parameter);
+
+            return $value;
+        }
+
+        $value = $request->query->all()[$parameter] ?? null;
+        $request->query->remove($parameter);
+
+        return $value;
+    }
+
+    /**
+     * Normalize a sort order to ASC or DESC, or null when it is neither
+     */
+    private function normalizeSortOrder(string $sortOrder): ?string
+    {
+        $sortOrder = strtoupper($sortOrder);
+
+        return in_array($sortOrder, ['ASC', 'DESC'], true) ? $sortOrder : null;
     }
 
     /**
