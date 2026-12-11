@@ -12,6 +12,11 @@ use Prezent\CrudBundle\Tests\Fixture\Functional\AppBundle\Entity\Product;
 class AppFixtures extends AbstractFixture
 {
     /**
+     * @var int
+     */
+    private $num;
+
+    /**
      * @param int $num
      */
     public function __construct($num)
@@ -19,10 +24,7 @@ class AppFixtures extends AbstractFixture
         $this->num = $num;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public function load(ObjectManager $om)
+    public function load(ObjectManager $om): void
     {
         for ($i = 1; $i <= $this->num; $i++) {
             $product = new Product();
